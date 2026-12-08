@@ -16,6 +16,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+
+            repository.translateText(
+                text = "Book",
+                sourceLang = "EN",
+                targetLang = "AR",
+                apiKey = BuildConfig.DEEPL_API_KEY
+            )
+
             FinalProjectFall26Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     SetupNavGraph(

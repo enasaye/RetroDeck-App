@@ -1,6 +1,8 @@
 package com.example.finalproject_fall26.data.repository
 
-import com.google.firebase.firestore.FirebaseFirestore
+import com.example.finalproject_fall26.data.models.TranslationRequest
+import com.example.finalproject_fall26.data.models.TranslationResponse
+import com.example.finalproject_fall26.data.remote.api.DeepLApiService
 import com.example.finalproject_fall26.data.remote.api.RetrofitInstance
 
 /**
@@ -23,6 +25,25 @@ import com.example.finalproject_fall26.data.remote.api.RetrofitInstance
  *    - Use FirebaseFirestore to query or listen to data from Firestore.
  *    - Example: FirebaseFirestore.getInstance().collection("items").get()
  */
-class ExampleRepository {
-    // TODO: Implement API requests and Firestore operations for your approved project.
+class TranslationRepository {
+    private val api = RetrofitInstance.retrofit
+        .create(DeepLApiService::class.java)
+
+
+    suspend fun translateText(
+        text: String,
+        sourceLang: String,
+        targetLang: String,
+        apiKey: String
+    ): TranslationResponse {
+        val request = TranslationRequest(
+            text = listOf(text),
+            source_lang = sourceLang,
+            target_lang = targetLang
+        )
+        return api.translate(
+            authorization = "DeepL-Auth-Key $apiKey",
+            request = request
+        )
+    }
 }
