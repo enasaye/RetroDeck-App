@@ -1,6 +1,5 @@
 package com.example.finalproject_fall26.data.repository
 
-import com.example.finalproject_fall26.data.models.TranslationRequest
 import com.example.finalproject_fall26.data.models.TranslationResponse
 import com.example.finalproject_fall26.data.remote.api.DeepLApiService
 import com.example.finalproject_fall26.data.remote.api.RetrofitInstance
@@ -36,7 +35,7 @@ class TranslationRepository {
         targetLang: String,
         apiKey: String
     ): TranslationResponse {
-        val request = TranslationRequest(
+        val request = `TranslationRequest.kt`(
             text = listOf(text),
             source_lang = sourceLang,
             target_lang = targetLang
