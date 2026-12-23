@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 val localProperties = Properties()
@@ -11,9 +12,11 @@ localProperties.load(
     rootProject.file("local.properties").inputStream()
 )
 
+/*
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
+*/
 
 android {
     namespace = "com.example.finalproject_fall26"
@@ -57,6 +60,9 @@ android {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-auth")
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
