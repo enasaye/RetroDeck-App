@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "121902569478",
+    "project_id": "retrodeck-e3545",
+    "storage_bucket": "retrodeck-e3545.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:121902569478:android:c4ccd394d1b86e0a5e4b87",
+        "android_client_info": {
+          "package_name": "com.example.finalproject_fall26"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDX8ZYimyuhj918_JMzk0y0GmnEsbRSOro"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
