@@ -17,28 +17,27 @@ class TranslationViewModel(
     private val _translatedText = MutableStateFlow("")
     val translatedText: StateFlow<String> = _translatedText.asStateFlow()
 
-    init {
-        testArabicTranslation()
-    }
+    fun translateText(textToTranslate: String, targetLanguage: String) {
+        if (textToTranslate.isBlank()) return
 
-    fun testArabicTranslation() {
         viewModelScope.launch {
             try {
                 val response = repository.translateText(
-                    text = "Welcome to RetroDeck",
+                    text = textToTranslate,
                     sourceLang = "EN",
-                    targetLang = "AR", // Arabic target language
+                    targetLang = targetLanguage,
                     apiKey = BuildConfig.DEEPL_API_KEY
                 )
                 val result = response.translations.firstOrNull()?.text ?: ""
                 _translatedText.value = result
-
-                Log.d("RetroDeck_Milestone1", "DeepL Arabic Translation Success!")
-                Log.d("RetroDeck_Milestone1", "Original: Welcome to RetroDeck")
-                Log.d("RetroDeck_Milestone1", "Translated (AR): $result")
             } catch (e: Exception) {
-                Log.e("RetroDeck_Milestone1", "DeepL API Failed: ${e.message}", e)
+                Log.e("TranslationViewModel", "API Failure: ${e.message}", e)
             }
         }
+    }
+
+    // Clears the translation result
+    fun clearTranslation() {
+        _translatedText.value = ""
     }
 }
