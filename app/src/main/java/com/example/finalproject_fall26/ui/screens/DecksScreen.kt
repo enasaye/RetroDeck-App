@@ -1,15 +1,18 @@
 package com.example.finalproject_fall26.ui.screens
 
+import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,26 +26,39 @@ import kotlinx.coroutines.launch
 fun DecksScreen(
     onBack: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val deckRepository = remember { DeckRepository() }
     val coroutineScope = rememberCoroutineScope()
 
     var decks by remember { mutableStateOf<List<Deck>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
-    // Track which deck is currently expanded to view cards
+    // State for viewing cards
     var expandedDeckId by remember { mutableStateOf<String?>(null) }
     var deckCardsMap by remember { mutableStateOf<Map<String, List<Flashcard>>>(emptyMap()) }
     var loadingCardsDeckId by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        try {
-            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
-            decks = deckRepository.getDecksForUser(currentUserId)
-        } catch (e: Exception) {
-            // Handle error
-        } finally {
-            isLoading = false
+    // State for Deck Settings Dialog
+    var editingDeck by remember { mutableStateOf<Deck?>(null) }
+    var editDeckName by remember { mutableStateOf("") }
+    var editTargetLang by remember { mutableStateOf("") }
+
+    fun refreshDecks() {
+        isLoading = true
+        coroutineScope.launch {
+            try {
+                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+                decks = deckRepository.getDecksForUser(currentUserId)
+            } catch (e: Exception) {
+                // Handle error
+            } finally {
+                isLoading = false
+            }
         }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshDecks()
     }
 
     Scaffold(
@@ -111,7 +127,7 @@ fun DecksScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = deck.name,
                                             fontSize = 18.sp,
@@ -125,12 +141,21 @@ fun DecksScreen(
                                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                         )
                                     }
-                                    Text(
-                                        text = if (isExpanded) "▲ Hide" else "▼ View Cards",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold
-                                    )
+
+                                    // Settings Gear Icon to edit deck
+                                    IconButton(
+                                        onClick = {
+                                            editingDeck = deck
+                                            editDeckName = deck.name
+                                            editTargetLang = deck.targetLang
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Settings,
+                                            contentDescription = "Deck Settings",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
                                 }
 
                                 if (isExpanded) {
@@ -189,6 +214,74 @@ fun DecksScreen(
                     }
                 }
             }
+        }
+
+        // Deck Settings Dialog
+        editingDeck?.let { deckToEdit ->
+            AlertDialog(
+                onDismissRequest = { editingDeck = null },
+                title = { Text("Deck Settings") },
+                text = {
+                    Column {
+                        OutlinedTextField(
+                            value = editDeckName,
+                            onValueChange = { editDeckName = it },
+                            label = { Text("Deck Name") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = editTargetLang,
+                            onValueChange = { editTargetLang = it },
+                            label = { Text("Target Language Code (e.g. AR, ES)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            coroutineScope.launch {
+                                try {
+                                    val updatedDeck = deckToEdit.copy(
+                                        name = editDeckName.trim(),
+                                        targetLang = editTargetLang.trim().uppercase()
+                                    )
+                                    deckRepository.updateDeck(updatedDeck)
+                                    Toast.makeText(context, "Deck Updated!", Toast.LENGTH_SHORT).show()
+                                    editingDeck = null
+                                    refreshDecks()
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Update failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    ) {
+                        Text("Save Changes")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                try {
+                                    deckRepository.deleteDeck(deckToEdit.id)
+                                    Toast.makeText(context, "Deck Deleted!", Toast.LENGTH_SHORT).show()
+                                    editingDeck = null
+                                    refreshDecks()
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Delete failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text("Delete Deck")
+                    }
+                }
+            )
         }
     }
 }

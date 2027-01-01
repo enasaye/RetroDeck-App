@@ -17,6 +17,18 @@ class TranslationViewModel(
     private val _translatedText = MutableStateFlow("")
     val translatedText: StateFlow<String> = _translatedText.asStateFlow()
 
+    // Retain selected language in ViewModel across screen navigation
+    private val _selectedLangCode = MutableStateFlow("AR")
+    val selectedLangCode: StateFlow<String> = _selectedLangCode.asStateFlow()
+
+    private val _selectedLangName = MutableStateFlow("Arabic (AR)")
+    val selectedLangName: StateFlow<String> = _selectedLangName.asStateFlow()
+
+    fun selectLanguage(code: String, name: String) {
+        _selectedLangCode.value = code
+        _selectedLangName.value = name
+    }
+
     fun translateText(textToTranslate: String, targetLanguage: String) {
         if (textToTranslate.isBlank()) return
 
@@ -36,7 +48,6 @@ class TranslationViewModel(
         }
     }
 
-    // Clears the translation result
     fun clearTranslation() {
         _translatedText.value = ""
     }

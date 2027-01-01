@@ -1,6 +1,5 @@
 package com.example.finalproject_fall26.data.repository
 
-import android.util.Log
 import com.example.finalproject_fall26.data.models.Deck
 import com.example.finalproject_fall26.data.models.Flashcard
 import com.google.firebase.firestore.FirebaseFirestore
@@ -12,7 +11,7 @@ class DeckRepository(
 
     // 1. Write a new Deck to Firestore
     suspend fun createDeck(deck: Deck): String {
-        val docRef = firestore.collection("decks").document() // Auto-generate ID
+        val docRef = firestore.collection("decks").document()
         val newDeck = deck.copy(id = docRef.id)
         docRef.set(newDeck).await()
         return docRef.id
@@ -42,5 +41,19 @@ class DeckRepository(
             .get()
             .await()
         return snapshot.toObjects(Flashcard::class.java)
+    }
+
+    // 5. Update Deck Settings in Firestore
+    suspend fun updateDeck(deck: Deck) {
+        if (deck.id.isNotEmpty()) {
+            firestore.collection("decks").document(deck.id).set(deck).await()
+        }
+    }
+
+    // 6. Delete Deck from Firestore
+    suspend fun deleteDeck(deckId: String) {
+        if (deckId.isNotEmpty()) {
+            firestore.collection("decks").document(deckId).delete().await()
+        }
     }
 }

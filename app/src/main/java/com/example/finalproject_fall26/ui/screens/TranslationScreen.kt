@@ -30,11 +30,11 @@ fun TranslationScreen(
     val deckRepository = remember { DeckRepository() }
 
     val translatedText by translationViewModel.translatedText.collectAsState()
+    val selectedLangCode by translationViewModel.selectedLangCode.collectAsState()
+    val selectedLangName by translationViewModel.selectedLangName.collectAsState()
 
     var inputText by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
-    var selectedLangCode by remember { mutableStateOf("AR") }
-    var selectedLangName by remember { mutableStateOf("Arabic (AR)") }
 
     // Dialog state for "Save to Deck"
     var showSaveDialog by remember { mutableStateOf(false) }
@@ -116,8 +116,7 @@ fun TranslationScreen(
                         DropdownMenuItem(
                             text = { Text(name) },
                             onClick = {
-                                selectedLangCode = code
-                                selectedLangName = name
+                                translationViewModel.selectLanguage(code, name) // Saves choice in ViewModel!
                                 expanded = false
                             }
                         )
